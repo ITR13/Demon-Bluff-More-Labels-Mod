@@ -1,94 +1,48 @@
 ﻿using System.Collections.Generic;
+using System.IO;
 using HarmonyLib;
 using Il2Cpp;
 using UnityEngine;
 using UnityEngine.UI;
 
-namespace MoreLabels
+namespace MoreLabels;
+
+[HarmonyPatch]
+public static class CardTokensHooks
 {
-    [HarmonyPatch]
-    public static class CardTokensHooks
+    [HarmonyPrefix]
+    [HarmonyPatch(typeof(CardTokens), "Update")]
+    public static bool UpdatePrefix(CardTokens __instance)
     {
-        private static Dictionary<CardTokens, GameObject[]> _tokens;
+        var character = __instance.character;
+        if (character.placement != ECharacterPlacement.Gameplay) return false;
+        if (!character.hover) return false;
 
-        private static Color[] _colors;
-
-        public static void Init()
+        var startCode = (int)KeyCode.Alpha1;
+        var endCode = (int)KeyCode.Alpha9 + 1;
+        for (var kc = startCode; kc < endCode; kc++)
         {
-            _tokens = new();
-            _colors = new[]
+            if (!Input.GetKeyDown((KeyCode)kc)) continue;
+            var index = kc - startCode;
+            var sprite = index < MoreLabelsMod.Sprites.Length ? MoreLabelsMod.Sprites[index] : null;
+            var color = index == 0 ? new Color(0.427f, 0.831f, 0.725f, 1f) : Color.white;
+
+            var go = __instance.tagGood;
+            var images = go.GetComponentsInChildren<Image>();
+            var image = images[images.Length - 1];
+            if (sprite == null || (go.activeSelf && image.sprite == sprite))
             {
-                Color.green,
-                Color.yellow,
-                Color.red,
-                Color.white,
-                Color.black,
-                Color.blue,
-                Color.magenta,
-                Color.cyan,
-                Color.clear,
-                Color.clear,
-            };
-        }
-
-        [HarmonyPostfix]
-        [HarmonyPatch(typeof(CardTokens), "OnEnable")]
-        public static void OnEnablePostfix(CardTokens __instance)
-        {
-            if (_tokens.ContainsKey(__instance)) return;
-
-            var tokens = new GameObject[10];
-            _tokens.Add(__instance, tokens);
-            tokens[0] = __instance.tagGood;
-            tokens[1] = __instance.tagUnsure;
-            tokens[2] = __instance.tagBad;
-
-            var proto = __instance.tagBad;
-
-            for (var i = 3; i < tokens.Length; i++)
-            {
-                var newTag = Object.Instantiate(proto, proto.transform.parent);
-                var images = newTag.GetComponentsInChildren<Image>();
-                var image = images[images.Length - 1];
-                image.color = _colors[i];
-                tokens[i] = newTag;
-            }
-        }
-
-        [HarmonyPostfix]
-        [HarmonyPatch(typeof(CardTokens), "Update")]
-        public static void UpdatePostfix(CardTokens __instance)
-        {
-            var startCode = (int)KeyCode.Alpha0;
-            var endCode = (int)KeyCode.Alpha9 + 1;
-            var ownedCode = (int)KeyCode.Alpha4;
-            for (var kc = startCode; kc < endCode; kc++)
-            {
-                if (!Input.GetKeyDown((KeyCode)kc)) continue;
-                var tokens = _tokens[__instance];
-                var index = kc - startCode;
-
-                // Since 1-3 is handled by the regular class, we need to skip them here when handling keys 1-3
-                var startIndex = kc < ownedCode ? 3 : 0;
-                for (var i = startIndex; i < tokens.Length; i++)
-                {
-                    var go = tokens[i];
-                    if (i == index) go.SetActive(!go.activeSelf);
-                    go.SetActive(false);
-                }
+                go.SetActive(false);
+                return false;
             }
 
-            if (!Input.GetKeyDown(KeyCode.O)) return;
-            {
-                var tokens = _tokens[__instance];
-                foreach (var token in tokens) token.SetActive(false);
-                var finalToken = tokens[tokens.Length - 1];
-                finalToken.SetActive(true);
+            image.sprite = sprite;
+            image.color = color;
+            go.SetActive(true);
 
-                var images = finalToken.GetComponentsInChildren<Image>();
-                var image = images[images.Length - 1];
-                image.color = Random.ColorHSV();
-            }
+            return false;
         }
+
+        return false;
     }
 }

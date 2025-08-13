@@ -56,6 +56,9 @@
         <Reference Include="UnityEngine.CoreModule">
           <HintPath>G:\SteamLibrary\steamapps\common\Demon Bluff Playtest\MelonLoader\Il2CppAssemblies\UnityEngine.CoreModule.dll</HintPath>
         </Reference>
+        <Reference Include="UnityEngine.ImageConversionModule">
+          <HintPath>G:\SteamLibrary\steamapps\common\Demon Bluff Playtest\MelonLoader\Il2CppAssemblies\UnityEngine.ImageConversionModule.dll</HintPath>
+        </Reference>
         <Reference Include="UnityEngine.InputLegacyModule">
           <HintPath>G:\SteamLibrary\steamapps\common\Demon Bluff Playtest\MelonLoader\Il2CppAssemblies\UnityEngine.InputLegacyModule.dll</HintPath>
         </Reference>
@@ -65,8 +68,18 @@
     </ItemGroup>
     <ItemGroup>
         <Compile Include="CardTokensHook.cs" />
+        <Compile Include="EmbeddedSpriteLoader.cs" />
         <Compile Include="MoreLabelsMod.cs" />
         <Compile Include="Properties\AssemblyInfo.cs"/>
+    </ItemGroup>
+    <ItemGroup>
+      <EmbeddedResource Include="Blue.png" />
+      <EmbeddedResource Include="Gray.png" />
+      <EmbeddedResource Include="Green.png" />
+      <EmbeddedResource Include="Orange.png" />
+      <EmbeddedResource Include="Pink.png" />
+      <EmbeddedResource Include="Red.png" />
+      <EmbeddedResource Include="White.png" />
     </ItemGroup>
     <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets"/>
     <Target Name="PostBuild" AfterTargets="PostBuildEvent">

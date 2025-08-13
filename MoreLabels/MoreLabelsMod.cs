@@ -1,17 +1,19 @@
-﻿using MelonLoader;
+﻿using System;
+using MelonLoader;
 using MoreLabels;
+using UnityEngine;
 
 [assembly: MelonInfo(typeof(MoreLabelsMod), "MoreLabels", "0.1.0", "ITR")]
 [assembly: MelonGame("UmiArt", "Demon Bluff")]
 
-namespace MoreLabels
+namespace MoreLabels;
+
+public class MoreLabelsMod : MelonMod
 {
-    public class MoreLabelsMod : MelonMod
+    public static Sprite[] Sprites;
+
+    public override void OnLateInitializeMelon()
     {
-        public override void OnLateInitializeMelon()
-        {
-            CardTokensHooks.Init();
-            HarmonyInstance.PatchAll();
-        }
+        Sprites = EmbeddedSpriteLoader.LoadAllSprites();
     }
 }
