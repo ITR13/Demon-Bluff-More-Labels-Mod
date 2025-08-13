@@ -13,7 +13,7 @@ public static class EmbeddedSpriteLoader
     private static string Namespace => "MoreLabels";
 
     private static readonly string[] Colors =
-        ["Green", "Orange", "Red", "Blue", "Gray", "Pink", "White"];
+        ["Green", "Orange", "Red", "Blue", "Pink", "White", "Gray"];
 
     private static Sprite LoadSprite(string color)
     {
