@@ -3,7 +3,7 @@ using MelonLoader;
 using MoreLabels;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(MoreLabelsMod), "MoreLabels", "0.1.0", "ITR")]
+[assembly: MelonInfo(typeof(MoreLabelsMod), "MoreLabels", "1.0.0", "ITR")]
 [assembly: MelonGame("UmiArt", "Demon Bluff")]
 
 namespace MoreLabels;
